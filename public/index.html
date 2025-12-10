@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación Meteorológica ESP32</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; text-align: center; background-color: #e0e5ec; padding: 20px; }
+        h1 { color: #444; margin-bottom: 30px; }
+        
+        /* Contenedor de tarjetas */
+        .container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        
+        /* Diseño de tarjeta tipo "Glassmorphism" simple */
+        .card { 
+            background: white; 
+            padding: 20px; 
+            width: 250px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { color: #666; font-size: 1rem; text-transform: uppercase; margin-top: 0; }
+        .dato { font-size: 2.5em; color: #007bff; font-weight: bold; margin: 10px 0; }
+        .unidad { font-size: 0.4em; color: #888; }
+        
+        /* Colores específicos */
+        #temp-card .dato { color: #ff5722; }
+        #hum-card .dato { color: #2196f3; }
+        #pres-card .dato { color: #9c27b0; }
+        #hora-card .dato { color: #4caf50; font-size: 2em; }
+    </style>
+</head>
+<body>
+
+    <h1>📡 Estación Meterológica TECNM</h1>
+
+    <div class="container">
+        <div class="card" id="temp-card">
+            <h3>Temperatura</h3>
+            <div class="dato"><span id="temp">--</span><span class="unidad">°C</span></div>
+        </div>
+
+        <div class="card" id="hum-card">
+            <h3>Humedad</h3>
+            <div class="dato"><span id="hum">--</span><span class="unidad">%</span></div>
+        </div>
+
+        <div class="card" id="pres-card">
+            <h3>Presión</h3>
+            <div class="dato"><span id="pres">--</span><span class="unidad">hPa</span></div>
+        </div>
+
+        <div class="card" id="hora-card">
+            <h3>Última Lectura</h3>
+            <div class="dato"><span id="hora">--:--:--</span></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Importamos las funciones necesarias de Firebase desde internet (CDN)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+        // --------------------------------------------------------------
+        // ⚠️ PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (PASO 1)
+        // Reemplaza este bloque con el que copiaste de la consola
+        // --------------------------------------------------------------
+        const firebaseConfig = {
+             apiKey: "AIzaSyCqKCIJwpvCrUryD1uDGxGy_0F9xD0tnjI",
+             authDomain: "estacionmetor.firebaseapp.com",
+             databaseURL: "https://estacionmetor-default-rtdb.firebaseio.com",
+             projectId: "estacionmetor",
+             storageBucket: "estacionmetor.firebasestorage.app",
+             messagingSenderId: "857313270328",
+             appId: "1:857313270328:web:9af2320f6e8974e52564cd",
+             measurementId: "G-20CGDD66HT"
+        };
+        // --------------------------------------------------------------
+
+        // 1. Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // 2. Referencia a la ruta donde están tus datos
+        // Tu ruta en Firebase es "Estacion_APP"
+        const rutaEstacion = ref(db, 'Estacion_APP');
+
+        // 3. Escuchar cambios en tiempo real
+        onValue(rutaEstacion, (snapshot) => {
+            const data = snapshot.val();
+            
+            if (data) {
+                console.log("Datos recibidos:", data); // Para ver en la consola del navegador F12
+
+                // Actualizamos el HTML con los datos
+                // OJO: Uso "PRESURE" con una S porque así lo tienes en la base de datos
+                document.getElementById('temp').innerText = data.TEMPERATURE.toFixed(1);
+                document.getElementById('hum').innerText = data.HUMIDITY.toFixed(1);
+                document.getElementById('pres').innerText = data.PRESURE.toFixed(1);
+                document.getElementById('hora').innerText = data.HORAS;
+            }
+        });
+    </script>
+
+</body>
+</html>
